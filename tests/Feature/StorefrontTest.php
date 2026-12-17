@@ -23,6 +23,52 @@ it('renders the shop listing', function () {
     $this->get('/shop')->assertOk();
 });
 
+it('styles the shop listing from the shared stylesheet instead of inline blocks', function () {
+    // The shop layout, filters and toolbar must be covered by pcfabric.css.
+    // A page-local <style> block meant /shop rendered completely unstyled.
+    $response = $this->get('/shop')->assertOk();
+
+    expect($response->getContent())->not->toContain('<style>');
+});
+
+it('defines the shop listing styles in the shared stylesheet', function () {
+    $css = file_get_contents(public_path('frontend/css/pcfabric.css'));
+
+    foreach ([
+        'shop-layout', 'shop-side', 'shop-main', 'shop-toolbar', 'shop-search-form',
+        'shop-count', 'shop-sort', 'shop-chips', 'shop-chip', 'shop-pager',
+        'filter-panel', 'filter-form', 'filter-head', 'filter-block', 'filter-title',
+        'filter-list', 'filter-link', 'filter-count', 'filter-price', 'filter-swatches',
+        'filter-swatch', 'filter-chip', 'filter-check', 'filter-clear',
+    ] as $class) {
+        expect($css)->toMatch('/\.'.$class.'(?![\w-])/');
+    }
+});
+
+it('renders the shop filter panel with every filter group', function () {
+    $response = $this->get('/shop')->assertOk();
+    $html = $response->getContent();
+
+    expect($html)->toContain('filter-panel');
+    expect($html)->toContain('Fabric Category');
+    expect($html)->toContain('Price Range');
+    expect($html)->toContain('Colour');
+    expect($html)->toContain('GSM (Weight)');
+    expect($html)->toContain('Availability');
+    expect($html)->toContain('id="minPrice"');
+    expect($html)->toContain('id="maxPrice"');
+});
+
+it('renders the shop toolbar with search and sorting', function () {
+    $response = $this->get('/shop')->assertOk();
+    $html = $response->getContent();
+
+    expect($html)->toContain('shop-search-form');
+    expect($html)->toContain('id="shopSearch"');
+    expect($html)->toContain('id="sortSelect"');
+    expect($html)->toContain('shop-count');
+});
+
 it('renders a category page', function () {
     $category = Category::factory()->create(['name' => 'Polyester', 'slug' => 'polyester']);
     Product::factory()->create(['category_id' => $category->id]);
@@ -300,6 +346,14 @@ it('lists saved products on the wishlist page', function () {
         ->assertOk()
         ->assertSee('Chinigura Mesh')
         ->assertDontSee('Your wishlist is empty');
+});
+
+it('styles the wishlist page from the shared stylesheet', function () {
+    $css = file_get_contents(public_path('frontend/css/pcfabric.css'));
+
+    foreach (['page-title', 'page-lead', 'empty-icon', 'empty-title', 'empty-text', 'wishlist-footer'] as $class) {
+        expect($css)->toMatch('/\.'.$class.'(?![\w-])/');
+    }
 });
 
 it('keeps a guest wishlist across requests', function () {

@@ -3,10 +3,6 @@
 @section('title', $material->name . ' Fabrics | PC Fabric Hub')
 @section('meta_description', 'Shop ' . $material->name . ' fabrics wholesale by the kilogram in Bangladesh.')
 
-@push('styles')
-  @include('frontend.shop._styles')
-@endpush
-
 @section('content')
 
 <section class="page-hero">
